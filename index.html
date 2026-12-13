@@ -55,9 +55,8 @@ video{width:100%;border-radius:14px;background:#000}
 
 <!-- LOGIN -->
 <div id="login" class="screen">
-<h2>Welcome Back</h2><p>Login with your phone</p>
-<input id="phone" placeholder="Phone +256 700 000 000">
-<input type="password" placeholder="Password">
+<h2>Welcome Back</h2><p>Login with your email</p>
+<input id="email" placeholder="Email - marvinworthington731@gmail.com"><input type="password" placeholder="Password">
 <button class="btn-purple" style="width:100%" onclick="login()">Sign In</button>
 <p style="text-align:center">No account? <a onclick="alert('Account created!')">Create Account</a></p>
 </div>
@@ -94,8 +93,7 @@ document.getElementById('uCount').innerText=payments.length+12;
 document.getElementById('payTable').innerHTML=payments.map(p=>`<tr><td>${p.phone}</td><td>${p.plan}</td><td>${p.amount} UGX</td><td>✅ Paid</td></tr>`).join('')||'<tr><td colspan=4>No payments yet - this is Demo mode</td></tr>';
 }
 function openMovie(i){document.getElementById('playerTitle').innerText=movies[i].t;document.getElementById('playerDesc').innerText=movies[i].t+' - Rent for '+movies[i].p+' UGX';show('player')}
-function login(){let ph=document.getElementById('phone').value||'+256 700 000 000';localStorage.setItem('klear_phone',ph);alert('Welcome '+ph);show('home')}
-function addMovie(){let t=document.getElementById('mTitle').value||'New Movie';let p=parseInt(document.getElementById('mPrice').value||1000);movies.push({t:t,e:"🎬",p:p});localStorage.setItem('klear_movies',JSON.stringify(movies));render();alert('Movie uploaded!')}
+function login(){let em=document.getElementById('email').value.trim().toLowerCase();if(!em.includes('@')){alert('Please enter a valid email');return;}localStorage.setItem('klear_user_email',em);updateNav();alert('Welcome '+em);show('home');}function addMovie(){let t=document.getElementById('mTitle').value||'New Movie';let p=parseInt(document.getElementById('mPrice').value||1000);movies.push({t:t,e:"🎬",p:p});localStorage.setItem('klear_movies',JSON.stringify(movies));render();alert('Movie uploaded!')}
 async function pay(amount,plan){
 let phone=prompt('Enter MTN / Airtel number e.g. +256700000000');if(!phone)return;
 // In Sandbox, this calls Pesapal. Replace with your backend call in production.
