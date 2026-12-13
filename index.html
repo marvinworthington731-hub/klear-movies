@@ -29,8 +29,8 @@ video{width:100%;border-radius:14px;background:#000}
 </head>
 <body>
 <header><div class="logo">KLEAR<span> MOVIES</span></div>
-<nav><a onclick="show('home')">Home</a><a onclick="show('player')">Player</a><a onclick="show('login')">Login</a><a onclick="show('admin')">Admin</a></nav>
-<button class="btn-gold" onclick="show('login')">Sign In</button></header>
+<a onclick="show('home')">Home</a><a onclick="show('player')">Player</a><a id="loginLink" onclick="show('login')">Login</a><a id="profileLink" onclick="show('profile')" style="display:none">My Profile</a><a id="adminLink" onclick="show('admin')" style="display:none">Admin</a></nav>
+<button id="signInBtn" class="btn-gold" onclick="show('login')">Sign In</button></header>
 
 <!-- HOME -->
 <div id="home" class="screen active">
@@ -105,6 +105,32 @@ payments.push({phone,plan,amount});localStorage.setItem('klear_pay',JSON.stringi
 // REAL INTEGRATION (for your developer): POST to https://cybqa.pesapal.com/pesapalv3/api/Transactions/SubmitOrderRequest with token from PESAPAL_URL using PESAPAL_KEY
 }
 render();
-</script>
+const ADMIN_EMAIL = "marvinworthington731@gmail.com";
+
+function updateNav() {
+  const userEmail = localStorage.getItem("klear_user_email");
+  const isAdmin = userEmail === ADMIN_EMAIL;
+  const loggedIn = !!userEmail;
+
+  document.getElementById("loginLink").style.display = loggedIn ? "none" : "";
+  document.getElementById("signInBtn").style.display = loggedIn ? "none" : "";
+  document.getElementById("profileLink").style.display = loggedIn ? "" : "none";
+  document.getElementById("adminLink").style.display = isAdmin ? "" : "none";
+}
+
+// Lock admin screen - even if someone types the link
+const oldShow = show;
+show = function(page) {
+  if (page === 'admin' && localStorage.getItem("klear_user_email") !== ADMIN_EMAIL) {
+    alert("Access denied. Admin only.");
+    return oldShow('login');
+  }
+  if (page === 'profile' && !localStorage.getItem("klear_user_email")) {
+    return oldShow('login');
+  }
+  return oldShow(page);
+};
+
+updateNav();</script>
 </body>
 </html>
