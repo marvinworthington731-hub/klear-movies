@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klear Movies - Watch in Uganda</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f0f1a;color:#fff;font-family:Arial}
+header{display:flex;justify-content:space-between;padding:16px 20px;background:#17172a;position:sticky;top:0}
+.logo{font-weight:900;font-size:22px}.logo span{color:#a855f7}
+button{border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer}
+.btn-gold{background:#facc15;color:#000}.btn-purple{background:#a855f7;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px}
+.card{background:#1e1e35;border-radius:14px;overflow:hidden}
+.poster{height:180px;background:linear-gradient(135deg,#a855f7,#facc15);display:flex;align-items:center;justify-content:center;font-size:40px}
+.card div{padding:12px}.price{color:#facc15;font-weight:800}
+.screen{display:none;padding:16px}.active{display:block}
+input{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #333;background:#1e1e35;color:#fff}
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.plan{background:#1e1e35;padding:18px;border-radius:14px;text-align:center;border:2px solid #333}
+.plan.pop{border-color:#facc15}table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #333;text-align:left}
+nav a{color:#fff;margin-right:14px;cursor:pointer;text-decoration:underline}
+video{width:100%;border-radius:14px;background:#000}
+@media(max-width:600px){.grid,.pricing{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="logo">KLEAR<span> MOVIES</span></div>
+<nav><a onclick="show('home')">Home</a><a onclick="show('player')">Player</a><a onclick="show('login')">Login</a><a onclick="show('admin')">Admin</a></nav>
+<button class="btn-gold" onclick="show('login')">Sign In</button></header>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+<h1>Watch. Pay with MoMo. Enjoy. 🇺🇬</h1>
+<p>Ugandan movies on your phone. Pay with MTN MoMo & Airtel via PesaPal.</p>
+<div class="pricing">
+<div class="plan"><h3>Per Movie</h3><h2>1,000 UGX</h2><p>Rent 48hrs • HD</p><button class="btn-gold" onclick="pay(1000,'Per Movie')">Pay 1,000</button></div>
+<div class="plan pop"><h3>Weekly Pass ⭐</h3><h2>5,000 UGX</h2><p>Unlimited • HD & 4K</p><button class="btn-gold" onclick="pay(5000,'Weekly')">Pay 5,000</button></div>
+<div class="plan"><h3>Monthly Plan</h3><h2>30,000 UGX</h2><p>Unlimited • Download</p><button class="btn-gold" onclick="pay(30000,'Monthly')">Pay 30,000</button></div>
+</div>
+<h2>Trending Now</h2><div class="grid" id="movieGrid"></div>
+</div>
+
+<!-- PLAYER -->
+<div id="player" class="screen">
+<h2 id="playerTitle">Placeholder Movie 1</h2>
+<video controls poster=""><source src="" type="video/mp4"></video>
+<p id="playerDesc">Your movie description goes here. Replace this video file in Admin.</p>
+<button class="btn-gold" onclick="pay(1000,'Per Movie')">Rent - 1,000 UGX • MTN MoMo / Airtel via PesaPal</button>
+<h3>More Movies</h3><div class="grid" id="moreGrid"></div>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="screen">
+<h2>Welcome Back</h2><p>Login with your phone</p>
+<input id="phone" placeholder="Phone +256 700 000 000">
+<input type="password" placeholder="Password">
+<button class="btn-purple" style="width:100%" onclick="login()">Sign In</button>
+<p style="text-align:center">No account? <a onclick="alert('Account created!')">Create Account</a></p>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="screen">
+<h2>Admin Dashboard - Brenda</h2>
+<p>Total Revenue: <b id="rev">0 UGX</b> • Users: <span id="uCount">0</span></p>
+<h3>Upload Movie</h3>
+<input id="mTitle" placeholder="Movie Title"><input id="mPrice" placeholder="Price UGX e.g. 1000">
+<input type="file" id="mPoster"><input type="file" id="mVideo">
+<button class="btn-gold" onclick="addMovie()">Upload Movie</button>
+<h3>Recent Payments</h3>
+<table><tr><th>Phone</th><th>Plan</th><th>Amount</th><th>Status</th></tr><tbody id="payTable"></tbody></table>
+</div>
+
+<script>
+// === PESAPAL CONFIG - PASTE YOUR DEMO KEYS HERE ===
+const PESAPAL_KEY = "YOUR_DEMO_KEY";
+const PESAPAL_SECRET = "YOUR_DEMO_SECRET";
+const PESAPAL_URL = "https://cybqa.pesapal.com/pesapalv3/api/Auth/RequestToken"; // Sandbox
+
+let movies = JSON.parse(localStorage.getItem('klear_movies')||'null') || [
+{t:"Movie 1",e:"🎬",p:1000},{t:"Movie 2",e:"🎭",p:1000},{t:"Movie 3",e:"🐝",p:1000},
+{t:"Movie 4",e:"🕵️",p:1000},{t:"Movie 5",e:"🦸",p:1000},{t:"Movie 6",e:"🕷️",p:1000}];
+let payments = JSON.parse(localStorage.getItem('klear_pay')||'[]');
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function render(){
+document.getElementById('movieGrid').innerHTML=movies.map((m,i)=>`<div class="card"><div class="poster">${m.e}</div><div><b>${m.t}</b><p class="price">${m.p} UGX</p><button class="btn-purple" onclick="openMovie(${i})">Watch</button></div></div>`).join('');
+document.getElementById('moreGrid').innerHTML=document.getElementById('movieGrid').innerHTML;
+let total=payments.reduce((a,b)=>a+b.amount,0);document.getElementById('rev').innerText=total.toLocaleString()+' UGX';
+document.getElementById('uCount').innerText=payments.length+12;
+document.getElementById('payTable').innerHTML=payments.map(p=>`<tr><td>${p.phone}</td><td>${p.plan}</td><td>${p.amount} UGX</td><td>✅ Paid</td></tr>`).join('')||'<tr><td colspan=4>No payments yet - this is Demo mode</td></tr>';
+}
+function openMovie(i){document.getElementById('playerTitle').innerText=movies[i].t;document.getElementById('playerDesc').innerText=movies[i].t+' - Rent for '+movies[i].p+' UGX';show('player')}
+function login(){let ph=document.getElementById('phone').value||'+256 700 000 000';localStorage.setItem('klear_phone',ph);alert('Welcome '+ph);show('home')}
+function addMovie(){let t=document.getElementById('mTitle').value||'New Movie';let p=parseInt(document.getElementById('mPrice').value||1000);movies.push({t:t,e:"🎬",p:p});localStorage.setItem('klear_movies',JSON.stringify(movies));render();alert('Movie uploaded!')}
+async function pay(amount,plan){
+let phone=prompt('Enter MTN / Airtel number e.g. +256700000000');if(!phone)return;
+// In Sandbox, this calls Pesapal. Replace with your backend call in production.
+alert('PesaPal Sandbox: Requesting '+amount+' UGX for '+plan+'\nPhone: '+phone+'\n\nDemo Mode: Payment will be marked as Paid. In Live mode, user gets MoMo PIN prompt.');
+// Demo success - save payment
+payments.push({phone,plan,amount});localStorage.setItem('klear_pay',JSON.stringify(payments));render();alert('✅ Payment Confirmed! Movie Unlocked.');show('player');
+// REAL INTEGRATION (for your developer): POST to https://cybqa.pesapal.com/pesapalv3/api/Transactions/SubmitOrderRequest with token from PESAPAL_URL using PESAPAL_KEY
+}
+render();
+</script>
+</body>
+</html>
